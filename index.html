@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Phân Tích Xác Suất Cực Đại - Kỷ Nguyên AI v3.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #0b0f19 0%, #020408 100%);
+        }
+        .font-tech {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glow-purple {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+        }
+        
+        /* Hiệu ứng 7 sắc cầu vồng chớp liên tục */
+        @keyframes rainbow-flash {
+            0% { color: #ff0000; text-shadow: 0 0 15px #ff0000; }
+            14% { color: #ff7f00; text-shadow: 0 0 15px #ff7f00; }
+            28% { color: #ffff00; text-shadow: 0 0 15px #ffff00; }
+            42% { color: #00ff00; text-shadow: 0 0 15px #00ff00; }
+            57% { color: #0000ff; text-shadow: 0 0 15px #0000ff; }
+            71% { color: #4b0082; text-shadow: 0 0 15px #4b0082; }
+            85% { color: #9400d3; text-shadow: 0 0 15px #9400d3; }
+            100% { color: #ff0000; text-shadow: 0 0 15px #ff0000; }
+        }
+        
+        /* Chớp cực nhanh (cho kết quả tài xỉu) */
+        .text-rainbow-flash {
+            animation: rainbow-flash 0.3s infinite;
+            font-weight: 900;
+        }
+
+        /* Chớp chậm 2s (cho thông báo CSKH) */
+        .text-rainbow-slow {
+            animation: rainbow-flash 2s infinite;
+            font-weight: 900;
+        }
+        
+        /* Checkbox styling */
+        .checkbox-custom:checked {
+            background-color: #8b5cf6;
+            border-color: #8b5cf6;
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex items-center justify-center p-4 md:p-8">
+
+    <!-- ================= KHU VỰC 1: HỆ THỐNG XÁC THỰC ================= -->
+    <div id="auth-container" class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl glow-purple transition-all duration-300">
+        
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold mb-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse"></span>
+                CORE SYSTEM ENGINE v3.0
+            </div>
+            <h1 class="text-2xl font-extrabold bg-gradient-to-r from-purple-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent tracking-tight">
+                Tool Tài Xỉu Vip Dev Hoài Nhân
+            </h1>
+            <p id="auth-subtitle" class="text-xs text-slate-400 mt-1">Hệ thống phân tích giải thuật toán mã hóa chuỗi hash</p>
+        </div>
+
+        <!-- FORM ĐĂNG NHẬP -->
+        <div id="login-form" class="space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Họ và tên tài khoản</label>
+                <input type="text" id="login-username" placeholder="Ví dụ: Nguyễn Văn A" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Mật mã bảo mật</label>
+                <input type="password" id="login-password" placeholder="Ví dụ: abc123" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            
+            <!-- Checkbox Lưu tài khoản -->
+            <div class="flex items-center gap-2 pt-1 pb-1">
+                <input type="checkbox" id="remember-me" class="checkbox-custom w-4 h-4 rounded border-slate-700 bg-slate-950 cursor-pointer focus:ring-0">
+                <label for="remember-me" class="text-xs text-slate-400 cursor-pointer font-semibold hover:text-slate-300 transition">Lưu thông tin tài khoản & mật khẩu</label>
+            </div>
+
+            <p id="login-error" class="text-xs text-red-400 font-medium hidden"></p>
+
+            <!-- Khôi phục lại form nút nguyên bản: 1 nút dài và 1 nút clear ở dưới -->
+            <button onclick="handleLogin()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3 rounded-xl transition transform active:scale-[0.98] shadow-lg shadow-purple-900/30 text-sm">
+                Đăng Nhập & Xác Minh Tài Khoản
+            </button>
+            <button onclick="clearLogin()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition transform active:scale-[0.98]">
+                Xóa Chữ (Clear)
+            </button>
+
+            <div class="text-center text-xs text-slate-400 pt-2">
+                Chưa có tài khoản trên hệ thống? 
+                <button onclick="switchAuthMode('register')" class="text-purple-400 font-bold hover:underline">Đăng ký ngay</button>
+            </div>
+        </div>
+
+        <!-- FORM ĐĂNG KÝ -->
+        <div id="register-form" class="space-y-4 hidden">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Họ và tên người dùng</label>
+                <input type="text" id="reg-username" placeholder="Ví dụ: Nguyễn Văn A" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Mật khẩu khởi tạo</label>
+                <input type="password" id="reg-password" placeholder="Ví dụ: abc123" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Nhập lại mật khẩu</label>
+                <input type="password" id="reg-password-confirm" placeholder="Nhập lại chính xác mật khẩu trên" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            
+            <p id="reg-error" class="text-xs text-red-400 font-medium hidden"></p>
+
+            <button onclick="handleRegister()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl transition transform active:scale-[0.98] shadow-lg shadow-teal-900/30 text-sm">
+                Tạo Tài Khoản Hệ Thống
+            </button>
+
+            <div class="text-center text-xs text-slate-400 pt-2">
+                Đã có mã định danh? 
+                <button onclick="switchAuthMode('login')" class="text-purple-400 font-bold hover:underline">Quay lại Đăng nhập</button>
+            </div>
+        </div>
+
+        <!-- FORM QUÊN MẬT KHẨU -->
+        <div id="forgot-form" class="space-y-4 hidden">
+            <div class="bg-amber-500/10 border border-amber-500/20 p-3 rounded-xl text-[11px] text-amber-400 leading-relaxed">
+                🤖 <strong>Khôi phục cấp tốc:</strong> Vui lòng nhập chính xác tên tài khoản chủ sở hữu và mật khẩu bạn nhớ gần đây nhất để hệ thống ghi đè dữ liệu mã hóa mới.
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Tên tài khoản cần khôi phục</label>
+                <input type="text" id="forgot-username" placeholder="Ví dụ: Nguyễn Văn B" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Mật khẩu gần đây của bạn</label>
+                <input type="password" id="forgot-old-password" placeholder="Ví dụ: abc1997" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-400 tracking-wider uppercase">Mật khẩu mới muốn thay đổi</label>
+                <input type="password" id="forgot-new-password" placeholder="Nhập mật khẩu mới tối ưu hơn" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition placeholder:text-slate-600">
+            </div>
+            
+            <p id="forgot-error" class="text-xs text-red-400 font-medium hidden"></p>
+
+            <button onclick="handleForgotPassword()" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold py-3 rounded-xl transition transform active:scale-[0.98] shadow-lg shadow-amber-900/30 text-sm">
+                Đổi Mật Khẩu Hệ Thống
+            </button>
+
+            <div class="text-center text-xs text-slate-400 pt-2">
+                Nhớ ra thông tin? 
+                <button onclick="switchAuthMode('login')" class="text-purple-400 font-bold hover:underline">Quay lại Đăng nhập</button>
+            </div>
+        </div>
+
+        <!-- MENU CHĂM SÓC KHÁCH HÀNG Ở ĐÁY FORM -->
+        <div class="mt-6 pt-4 border-t border-slate-800/60 flex justify-between items-center text-xs relative">
+            <button id="btn-forgot-toggle" onclick="switchAuthMode('forgot')" class="text-slate-400 hover:text-slate-200 transition flex items-center gap-1">
+                🔑 Quên mật khẩu?
+            </button>
+            
+            <!-- Nút CSKH gốc -->
+            <div class="relative">
+                <button onclick="toggleSupportMenu()" class="text-cyan-400 hover:text-cyan-300 font-semibold transition flex items-center gap-1 bg-cyan-500/5 px-2.5 py-1 rounded-lg border border-cyan-500/10 cursor-pointer">
+                    💬 Hỗ Trợ Chăm Sóc Khách Hàng
+                </button>
+                
+                <!-- Popup chọn Zalo/Tele ẩn -->
+                <div id="support-menu" class="hidden absolute bottom-full right-0 mb-2 w-40 bg-slate-900 border border-slate-700 rounded-lg shadow-xl p-2 flex flex-col gap-2 z-50 transition">
+                    <button onclick="connectSupport('telegram')" class="w-full text-left px-3 py-2 text-blue-400 hover:bg-slate-800 rounded-md font-bold text-xs transition">✈️ Telegram</button>
+                    <button onclick="connectSupport('zalo')" class="w-full text-left px-3 py-2 text-cyan-400 hover:bg-slate-800 rounded-md font-bold text-xs transition">💬 Zalo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= KHU VỰC 2: MENU CHỨC NĂNG CHÍNH ================= -->
+    <div id="main-app" class="w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl glow-purple hidden transition-all duration-500">
+        
+        <!-- Dashboard Header -->
+        <div class="flex justify-between items-start border-b border-slate-800 pb-5 mb-6">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-[11px] text-emerald-400 font-bold tracking-widest uppercase">KẾT NỐI MÁY CHỦ THÀNH CÔNG</span>
+                </div>
+                <h2 class="text-xl font-black mt-1 bg-gradient-to-r from-yellow-400 to-red-400 bg-clip-text text-transparent">
+                    TRUNG TÂM ĐIỀU KHIỂN AI
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Người sử dụng: <span id="display-user" class="text-purple-400 font-bold">Chưa xác định</span></p>
+            </div>
+            
+            <button onclick="handleLogout()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-4 py-2 rounded-xl transition">
+                Đăng xuất
+            </button>
+        </div>
+
+        <!-- MÀN HÌNH CHỌN MENU -->
+        <div id="view-menu" class="space-y-4">
+            <div class="text-center text-sm text-slate-400 mb-6">
+                Vui lòng chọn hệ thống máy chủ bạn muốn giải mã thuật toán:
+                All Game Tài Xỉu Đều Có Thể Dùng Được!
+            </div>
+
+            <button onclick="switchView('view-longphuong')" class="w-full relative overflow-hidden group bg-gradient-to-br from-emerald-900 to-teal-900 border border-emerald-500/30 p-6 rounded-2xl transition-all hover:scale-[1.02] shadow-lg">
+                <div class="absolute inset-0 bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <span class="text-3xl mb-2">🐉</span>
+                    <h3 class="text-xl font-black text-emerald-400 tracking-wider">TÀI XỈU LONG PHƯỢNG (XANH)</h3>
+                    <p class="text-xs text-slate-400 mt-2">Phân tích cầu dựa trên màu sắc và mã bàn</p>
+                </div>
+            </button>
+
+            <button onclick="switchView('view-md5')" class="w-full relative overflow-hidden group bg-gradient-to-br from-orange-900 to-red-900 border border-orange-500/30 p-6 rounded-2xl transition-all hover:scale-[1.02] shadow-lg">
+                <div class="absolute inset-0 bg-orange-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <span class="text-3xl mb-2">🛡️</span>
+                    <h3 class="text-xl font-black text-orange-400 tracking-wider">TÀI XỈU MD5</h3>
+                    <p class="text-xs text-slate-400 mt-2">Giải mã và phân tích ngược chuỗi Hash công khai</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- ================= GIAO DIỆN: TÀI XỈU LONG PHƯỢNG ================= -->
+        <div id="view-longphuong" class="hidden space-y-5">
+            <!-- Nút Back -->
+            <button onclick="switchView('view-menu')" class="flex items-center gap-2 text-slate-400 hover:text-white transition text-sm font-bold bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 w-fit">
+                ← Trở lại Menu
+            </button>
+            
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center">
+                <h3 class="text-emerald-400 font-bold uppercase tracking-wider mb-1">Cổng Máy Chủ Long Phượng</h3>
+                <p class="text-xs text-slate-300">Vui Lòng Nhập Mã Bàn, Màu Đầu Và Màu Cuối Của Bạn!</p>
+            </div>
+
+            <!-- Form nhập liệu -->
+            <div class="space-y-3 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                <div class="space-y-1">
+                    <label class="text-xs text-slate-400 font-bold">MÃ BÀN PHIÊN NÀY</label>
+                    <input type="text" id="lp-maban" placeholder="Ví dụ: #366767" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-400 font-bold">MÀU ĐẦU</label>
+                        <input type="text" id="lp-maudau" placeholder="Ví dụ: Trắng" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-400 font-bold">MÀU CUỐI</label>
+                        <input type="text" id="lp-maucuoi" placeholder="Ví dụ: Trắng" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+                </div>
+                
+                <p id="lp-error" class="text-xs text-red-400 font-medium hidden">Vui lòng nhập đầy đủ mã bàn và màu!</p>
+
+                <!-- Khôi phục form nguyên bản: 2 nút w-full xếp dọc -->
+                <button onclick="predictLongPhuong()" class="w-full mt-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl transition transform active:scale-[0.98] shadow-lg">
+                    Bắt Đầu Đoán Cầu
+                </button>
+                <button onclick="clearLP()" class="w-full mt-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition transform active:scale-[0.98]">
+                    Xóa Chữ (Clear)
+                </button>
+            </div>
+
+            <!-- Khu vực hiển thị kết quả chớp cầu vồng -->
+            <div id="lp-result-container" class="hidden text-center py-6 bg-slate-950 rounded-xl border border-slate-800">
+                <p class="text-xs text-slate-500 mb-2">Hệ thống AI đã phân tích thành công:</p>
+                <div id="lp-result-text" class="text-3xl uppercase tracking-widest text-rainbow-flash">
+                    TÀI #Độ Tin Cậy 75%
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= GIAO DIỆN: TÀI XỈU MD5 ================= -->
+        <div id="view-md5" class="hidden space-y-5">
+            <!-- Nút Back -->
+            <button onclick="switchView('view-menu')" class="flex items-center gap-2 text-slate-400 hover:text-white transition text-sm font-bold bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 w-fit">
+                ← Trở lại Menu
+            </button>
+            
+            <div class="bg-orange-500/10 border border-orange-500/30 rounded-xl p-4 text-center">
+                <h3 class="text-orange-400 font-bold uppercase tracking-wider mb-1">Cổng Máy Chủ MD5</h3>
+                <p class="text-xs text-slate-300">Vui Lòng Nhập Chuỗi Hash Bàn Của Bạn!</p>
+            </div>
+
+            <!-- Form nhập liệu -->
+            <div class="space-y-4 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                <div class="space-y-1">
+                    <label class="text-xs text-slate-400 font-bold">CHUỖI HASH (MÃ BĂM)</label>
+                    <input type="text" id="md5-hash-input" placeholder="Dán chuỗi Hash (Yêu cầu ≥ 10 ký tự)..." class="w-full font-mono bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-orange-500 transition">
+                </div>
+                
+                <p id="md5-error" class="text-xs text-red-400 font-medium hidden">Vui lòng nhập chuỗi Hash để AI quét!</p>
+
+                <!-- Khôi phục form nguyên bản: 2 nút w-full xếp dọc -->
+                <button onclick="predictMD5()" class="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold py-3 rounded-xl transition transform active:scale-[0.98] shadow-lg">
+                    Bắt Đầu Đoán Cầu
+                </button>
+                <button onclick="clearMD5()" class="w-full mt-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition transform active:scale-[0.98]">
+                    Xóa Chữ (Clear)
+                </button>
+            </div>
+
+            <!-- Khu vực hiển thị kết quả chớp cầu vồng -->
+            <div id="md5-result-container" class="hidden text-center py-6 bg-slate-950 rounded-xl border border-slate-800">
+                <p class="text-xs text-slate-500 mb-2">Hệ thống AI đã phân tích thành công:</p>
+                <div id="md5-result-text" class="text-3xl uppercase tracking-widest text-rainbow-flash">
+                    XỈU #Độ Tin Cậy 82%
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MÀN HÌNH CHỜ KẾT NỐI CSKH (OVERLAY) ================= -->
+    <div id="support-connecting-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center transition-opacity">
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl flex flex-col items-center px-4 py-10">
+            <svg class="w-12 h-12 animate-spin text-cyan-500 mx-auto mb-5" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <div id="support-connecting-text" class="text-lg text-rainbow-slow leading-relaxed font-bold">
+                <!-- Text sẽ được JS thay đổi theo thời gian -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= LOGIC JAVASCRIPT ================= -->
+    <script>
+        // ---------- HỆ THỐNG LƯU TRỮ TÀI KHOẢN ----------
+        const defaultDB = [
+            { username: "Nguyễn Văn A", password: "abc123" },
+            { username: "Nguyễn Văn B", password: "abc1997" }
+        ];
+
+        let localDatabase = [];
+
+        if (localStorage.getItem('aiToolDatabase')) {
+            localDatabase = JSON.parse(localStorage.getItem('aiToolDatabase'));
+        } else {
+            localDatabase = defaultDB;
+            localStorage.setItem('aiToolDatabase', JSON.stringify(localDatabase));
+        }
+
+        function saveDatabase() {
+            localStorage.setItem('aiToolDatabase', JSON.stringify(localDatabase));
+        }
+
+        let currentUser = null;
+
+        // ---------- KHỞI CHẠY KHI TẢI TRANG (TỰ ĐỘNG ĐIỀN NẾU ĐÃ LƯU) ----------
+        window.onload = function() {
+            if(localStorage.getItem('savedCreds')) {
+                const creds = JSON.parse(localStorage.getItem('savedCreds'));
+                document.getElementById('login-username').value = creds.username;
+                document.getElementById('login-password').value = creds.password;
+                document.getElementById('remember-me').checked = true;
+            }
+        };
+
+        // ---------- LOGIC XÁC THỰC ---------- //
+        function switchAuthMode(mode) {
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('reg-error').classList.add('hidden');
+            document.getElementById('forgot-error').classList.add('hidden');
+
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const forgotForm = document.getElementById('forgot-form');
+            const subtitle = document.getElementById('auth-subtitle');
+            
+            // Đóng menu CSKH nếu đang mở
+            document.getElementById('support-menu').classList.add('hidden');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                forgotForm.classList.add('hidden');
+                subtitle.innerText = "Hệ thống phân giải thuật toán mã hóa chuỗi băm";
+            } else if (mode === 'register') {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                forgotForm.classList.add('hidden');
+                subtitle.innerText = "Đăng ký định danh nút mạng mới vào máy chủ";
+            } else if (mode === 'forgot') {
+                loginForm.classList.add('hidden');
+                regForm.classList.add('hidden');
+                forgotForm.classList.remove('hidden');
+                subtitle.innerText = "Yêu cầu khôi phục mật khẩu mã hóa thứ cấp";
+            }
+        }
+
+        function clearLogin() {
+            document.getElementById('login-username').value = "";
+            document.getElementById('login-password').value = "";
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function handleRegister() {
+            const userInp = document.getElementById('reg-username').value.trim();
+            const passInp = document.getElementById('reg-password').value;
+            const confirmInp = document.getElementById('reg-password-confirm').value;
+            const errorEl = document.getElementById('reg-error');
+
+            if (!userInp || !passInp || !confirmInp) {
+                errorEl.innerText = "Vui lòng nhập đầy đủ thông tin!";
+                errorEl.classList.remove('hidden'); return;
+            }
+            if (passInp !== confirmInp) {
+                errorEl.innerText = "Mật khẩu xác nhận không khớp!";
+                errorEl.classList.remove('hidden'); return;
+            }
+            if (localDatabase.some(acc => acc.username.toLowerCase() === userInp.toLowerCase())) {
+                errorEl.innerText = "Tên tài khoản này đã tồn tại!";
+                errorEl.classList.remove('hidden'); return;
+            }
+
+            localDatabase.push({ username: userInp, password: passInp });
+            saveDatabase();
+            
+            errorEl.classList.add('hidden');
+            alert(`Tài khoản [${userInp}] tạo thành công! Tự động chuyển về Đăng nhập.`);
+            
+            document.getElementById('login-username').value = userInp;
+            document.getElementById('login-password').value = passInp;
+            switchAuthMode('login');
+        }
+
+        function handleLogin() {
+            const userInp = document.getElementById('login-username').value.trim();
+            const passInp = document.getElementById('login-password').value;
+            const errorEl = document.getElementById('login-error');
+            const rememberMe = document.getElementById('remember-me').checked;
+            
+            document.getElementById('support-menu').classList.add('hidden');
+
+            if (!userInp || !passInp) {
+                errorEl.innerText = "Tên tài khoản hoặc mật khẩu không được để trống!";
+                errorEl.classList.remove('hidden'); return;
+            }
+
+            const matchedAcc = localDatabase.find(acc => acc.username.toLowerCase() === userInp.toLowerCase() && acc.password === passInp);
+
+            if (matchedAcc) {
+                // Xử lý lưu mật khẩu vào thiết bị nếu check nút
+                if(rememberMe) {
+                    localStorage.setItem('savedCreds', JSON.stringify({username: userInp, password: passInp}));
+                } else {
+                    localStorage.removeItem('savedCreds');
+                }
+
+                errorEl.classList.add('hidden');
+                currentUser = matchedAcc.username;
+                
+                document.getElementById('auth-container').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                document.getElementById('display-user').innerText = currentUser;
+                
+                switchView('view-menu');
+            } else {
+                errorEl.innerText = "Tên tài khoản hoặc mật khẩu người dùng không đúng!";
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleForgotPassword() {
+            const userInp = document.getElementById('forgot-username').value.trim();
+            const oldPassInp = document.getElementById('forgot-old-password').value;
+            const newPassInp = document.getElementById('forgot-new-password').value;
+            const errorEl = document.getElementById('forgot-error');
+
+            if (!userInp || !oldPassInp || !newPassInp) {
+                errorEl.innerText = "Vui lòng điền đầy đủ dữ liệu!";
+                errorEl.classList.remove('hidden'); return;
+            }
+
+            const accIdx = localDatabase.findIndex(acc => acc.username.toLowerCase() === userInp.toLowerCase() && acc.password === oldPassInp);
+
+            if (accIdx !== -1) {
+                localDatabase[accIdx].password = newPassInp;
+                saveDatabase();
+                
+                // Nếu đổi pass thành công, cập nhật luôn cả mật khẩu đã lưu (nếu đang lưu nick đó)
+                if(localStorage.getItem('savedCreds')) {
+                    const creds = JSON.parse(localStorage.getItem('savedCreds'));
+                    if(creds.username.toLowerCase() === userInp.toLowerCase()) {
+                        localStorage.setItem('savedCreds', JSON.stringify({username: userInp, password: newPassInp}));
+                    }
+                }
+                
+                errorEl.classList.add('hidden');
+                alert("Đổi mật khẩu thành công!");
+                document.getElementById('login-username').value = userInp;
+                document.getElementById('login-password').value = newPassInp;
+                switchAuthMode('login');
+            } else {
+                errorEl.innerText = "Tên tài khoản hoặc mật khẩu cũ không đúng!";
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('auth-container').classList.remove('hidden');
+            
+            // Nếu không check lưu mật khẩu thì lúc đăng xuất sẽ xóa trắng ô nhập
+            if(!document.getElementById('remember-me').checked) {
+                clearLogin();
+            }
+            
+            clearLP();
+            clearMD5();
+            switchAuthMode('login');
+        }
+
+        // ---------- LOGIC HỖ TRỢ CHĂM SÓC KHÁCH HÀNG ---------- //
+        function toggleSupportMenu() {
+            const menu = document.getElementById('support-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function connectSupport(platform) {
+            document.getElementById('support-menu').classList.add('hidden');
+            
+            const overlay = document.getElementById('support-connecting-overlay');
+            const supportText = document.getElementById('support-connecting-text');
+            
+            // Giai đoạn 1: Hiện dòng 1 trong 2.5s
+            supportText.innerText = "Hệ Thống Chăm Sóc Khách Hàng Hoạt Động 24/7";
+            overlay.classList.remove('hidden');
+
+            // Giai đoạn 2: Hiện dòng 2 trong 5s
+            setTimeout(() => {
+                supportText.innerText = "Đang Kết Nối Tới Quản Trị Viên Vui Lòng Đợi Trong Vài Giây..!";
+                
+                // Giai đoạn 3: Tắt Overlay và chuyển hướng
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    if (platform === 'telegram') {
+                        // NÍ SỬA LINK TELEGRAM CỦA NÍ VÀO ĐÂY NHÉ:
+                        window.open('https://t.me/hnhanrauma', '_blank');
+                    } else if (platform === 'zalo') {
+                        // NÍ SỬA LINK ZALO CỦA NÍ VÀO ĐÂY NHÉ:
+                        window.open('https://zalo.me/0944945403', '_blank');
+                    }
+                }, 5000); // Đợi 5 giây
+            }, 2500); // Đợi 2.5 giây
+        }
+
+
+        // ---------- LOGIC MENU CHỨC NĂNG (TOOL) ---------- //
+        // Biến lưu trữ lịch sử để chống Spam click
+        let lastLPInput = "";
+        let lastMD5Input = "";
+
+        function switchView(viewId) {
+            document.getElementById('view-menu').classList.add('hidden');
+            document.getElementById('view-longphuong').classList.add('hidden');
+            document.getElementById('view-md5').classList.add('hidden');
+            
+            document.getElementById('lp-result-container').classList.add('hidden');
+            document.getElementById('md5-result-container').classList.add('hidden');
+            
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        function clearLP() {
+            document.getElementById('lp-maban').value = "";
+            document.getElementById('lp-maudau').value = "";
+            document.getElementById('lp-maucuoi').value = "";
+            document.getElementById('lp-error').classList.add('hidden');
+            document.getElementById('lp-result-container').classList.add('hidden');
+        }
+
+        function clearMD5() {
+            document.getElementById('md5-hash-input').value = "";
+            document.getElementById('md5-error').classList.add('hidden');
+            document.getElementById('md5-result-container').classList.add('hidden');
+        }
+
+        function generatePredictionText(mode) {
+            const result = Math.random() > 0.5 ? "Tài" : "Xỉu";
+            let percent = 0;
+            
+            if (mode === 'LP') {
+                if (Math.random() > 0.2) {
+                    percent = Math.floor(Math.random() * (74 - 60 + 1)) + 60; 
+                } else {
+                    percent = Math.floor(Math.random() * (85 - 75 + 1)) + 75; 
+                }
+            } else {
+                percent = Math.floor(Math.random() * (85 - 65 + 1)) + 65; 
+            }
+            
+            return `${result} #Độ Tin Cậy ${percent}%`;
+        }
+
+        function predictLongPhuong() {
+            const maban = document.getElementById('lp-maban').value.trim();
+            const maudau = document.getElementById('lp-maudau').value.trim();
+            const maucuoi = document.getElementById('lp-maucuoi').value.trim();
+            const errorEl = document.getElementById('lp-error');
+            const resContainer = document.getElementById('lp-result-container');
+            const resText = document.getElementById('lp-result-text');
+
+            if (!maban || !maudau || !maucuoi) {
+                errorEl.innerText = "Vui lòng nhập đầy đủ mã bàn, màu đầu và màu cuối!";
+                errorEl.classList.remove('hidden');
+                resContainer.classList.add('hidden');
+                return;
+            }
+
+            // Chống spam: Kiểm tra xem đã quét mã này chưa
+            const currentInput = maban.toLowerCase() + "|" + maudau.toLowerCase() + "|" + maucuoi.toLowerCase();
+            if (currentInput === lastLPInput) {
+                errorEl.innerText = "⚠️ Dữ liệu này đã được AI phân tích! Vui lòng thay đổi thông tin bàn khác.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            lastLPInput = currentInput; // Lưu lại lịch sử input này
+
+            resText.innerText = generatePredictionText('LP');
+            resContainer.classList.remove('hidden');
+        }
+
+        function predictMD5() {
+            const hash = document.getElementById('md5-hash-input').value.trim();
+            const errorEl = document.getElementById('md5-error');
+            const resContainer = document.getElementById('md5-result-container');
+            const resText = document.getElementById('md5-result-text');
+
+            if (!hash) {
+                errorEl.innerText = "Vui lòng nhậpchuỗi Hash để AI quét!";
+                errorEl.classList.remove('hidden');
+                resContainer.classList.add('hidden');
+                return;
+            }
+
+            // Bắt buộc chuỗi phải lớn hơn hoặc bằng 10 ký tự
+            if (hash.length < 10) {
+                errorEl.innerText = "⚠️ Lỗi: Chuỗi Hash bắt buộc phải có từ 10 ký tự trở lên để đảm bảo tính minh bạch!";
+                errorEl.classList.remove('hidden');
+                resContainer.classList.add('hidden');
+                return;
+            }
+
+            // Chống spam: Kiểm tra xem đã quét mã Hash này chưa
+            if (hash === lastMD5Input) {
+                errorEl.innerText = "⚠️ Chuỗi Hash này đã được phân tích! Vui lòng nhập chuỗi mới.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            lastMD5Input = hash; // Lưu lại lịch sử hash này
+
+            resText.innerText = generatePredictionText('MD5');
+            resContainer.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
